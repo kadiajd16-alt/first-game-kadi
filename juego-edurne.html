@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Une las letras</title>
+<style>
+body {
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(120deg, #1b2735, #090a0f);
+  color: white;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: background 2s;
+  user-select: none;
+}
+
+h1 {
+  text-align: center;
+  margin-bottom: 20px;
+  font-size: 1.6em;
+}
+
+#letters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 20px;
+  gap: 10px;
+  max-width: 400px;
+}
+
+.letter {
+  width: 60px;
+  height: 60px;
+  background: #283a4d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8em;
+  cursor: pointer;
+  border: 2px solid #5ab9ea;
+  border-radius: 12px;
+  transition: transform 0.15s, box-shadow 0.3s, background 0.3s;
+  touch-action: manipulation;
+}
+
+.letter:active {
+  transform: scale(1.2);
+  background: #5ab9ea;
+  color: black;
+  box-shadow: 0 0 15px #f9d342;
+}
+
+#currentWord {
+  font-size: 1.6em;
+  margin-bottom: 10px;
+  min-height: 40px;
+  text-shadow: 1px 1px 5px #000;
+  text-align: center;
+}
+
+button {
+  margin: 5px;
+  padding: 12px 20px;
+  font-size: 1em;
+  cursor: pointer;
+  border-radius: 10px;
+  border: none;
+  background: #5ab9ea;
+  color: black;
+  font-weight: bold;
+  transition: transform 0.2s, background 0.3s;
+}
+
+button:active {
+  transform: scale(1.1);
+  background: #f9d342;
+}
+
+#foundWords {
+  margin-top: 10px;
+  font-size: 1.2em;
+  text-align: center;
+}
+
+#message {
+  font-size: 1.5em;
+  text-align: center;
+  margin-top: 25px;
+  text-shadow: 2px 2px 10px #000;
+}
+
+.particle {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: hsl(0,100%,50%);
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0.9;
+}
+
+@media (max-width: 600px) {
+  .letter {
+    width: 48px;
+    height: 48px;
+    font-size: 1.4em;
+  }
+  h1 { font-size: 1.3em; }
+  button { padding: 10px 15px; font-size: 0.9em; }
+}
+</style>
+</head>
+<body>
+
+<h1>Une las letras 🎁</h1>
+
+<div id="letters"></div>
+<div id="currentWord"></div>
+<button onclick="confirmWord()">Confirmar palabra</button>
+<button onclick="deleteWord()">Borrar palabra</button>
+
+<div id="foundWords"></div>
+<div id="message"></div>
+
+<script>
+const letters = [
+  'A','B','D','E','I','L','M','N','Ñ','O','P','Q','R','S','T','U','Y'
+];
+
+const correctWords = ['NORTE','SIDRA','PLAYA','RUTA','MONTAÑA','BOSQUE'];
+
+let selectedLetters = [];
+let foundWords = [];
+
+const lettersDiv = document.getElementById('letters');
+letters.forEach((l)=>{
+  const span = document.createElement('div');
+  span.textContent = l;
+  span.classList.add('letter');
+  span.dataset.letter = l;
+  span.addEventListener('click', ()=>selectLetter(l));
+  lettersDiv.appendChild(span);
+});
+
+function selectLetter(letter){
+  selectedLetters.push(letter);
+  updateCurrentWord();
+}
+
+function updateCurrentWord(){
+  document.getElementById('currentWord').textContent = selectedLetters.join('');
+}
+
+function confirmWord(){
+  const word = selectedLetters.join('');
+  if(correctWords.includes(word) && !foundWords.includes(word)){
+    foundWords.push(word);
+    document.getElementById('foundWords').innerHTML = 
+      'Palabras encontradas: ' + foundWords.join(', ');
+    animateWordFound();
+    selectedLetters = [];
+    updateCurrentWord();
+    checkCompletion();
+  } else {
+    alert('Palabra incorrecta o ya encontrada');
+    selectedLetters = [];
+    updateCurrentWord();
+  }
+}
+
+function deleteWord(){
+  selectedLetters = [];
+  updateCurrentWord();
+}
+
+function animateWordFound(){
+  for(let i=0;i<25;i++){
+    const particle = document.createElement('div');
+    particle.classList.add('particle');
+    particle.style.background = `hsl(${Math.random()*360},100%,60%)`;
+    particle.style.left = (window.innerWidth/2 + (Math.random()*200-100))+'px';
+    particle.style.top = (window.innerHeight/2 + (Math.random()*200-100))+'px';
+    document.body.appendChild(particle);
+    const angle = Math.random()*2*Math.PI;
+    const speed = Math.random()*4 + 2;
+    let x = parseFloat(particle.style.left);
+    let y = parseFloat(particle.style.top);
+    let alpha = 1;
+    const move = () => {
+      if(alpha > 0){
+        x += Math.cos(angle)*speed;
+        y += Math.sin(angle)*speed;
+        alpha -= 0.03;
+        particle.style.left = x+'px';
+        particle.style.top = y+'px';
+        particle.style.opacity = alpha;
+        requestAnimationFrame(move);
+      } else {
+        particle.remove();
+      }
+    }
+    move();
+  }
+}
+
+function checkCompletion(){
+  if(foundWords.length === correctWords.length){
+    showMessage();
+    launchConfetti();
+    changeBackground();
+  }
+}
+
+function showMessage(){
+  document.getElementById('message').innerHTML = 
+    "🎉 Felicidades amor, nos vamos de viaje a <b>ASTURIAS</b>! 💚";
+}
+
+function launchConfetti(){
+  for(let i=0;i<120;i++){
+    const confetti = document.createElement('div');
+    confetti.classList.add('particle');
+    confetti.style.background=`hsl(${Math.random()*360}, 100%, 60%)`;
+    confetti.style.width='8px';
+    confetti.style.height='8px';
+    confetti.style.left=Math.random()*window.innerWidth+'px';
+    confetti.style.top='-10px';
+    document.body.appendChild(confetti);
+    const fall = () => {
+      let top = parseFloat(confetti.style.top);
+      if(top < window.innerHeight+10){
+        confetti.style.top = (top + Math.random()*5 + 2) + 'px';
+        confetti.style.transform = `rotate(${Math.random()*360}deg)`;
+        requestAnimationFrame(fall);
+      } else {
+        confetti.remove();
+      }
+    }
+    fall();
+  }
+}
+
+function changeBackground(){
+  document.body.style.background = "linear-gradient(120deg, #00c6ff, #0072ff)";
+}
+</script>
+</body>
+</html>
